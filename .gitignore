@@ -22,3 +22,6 @@ captures/
 *.aab
 *.jks
 *.keystore
+
+# Installer output (windows/)
+artifacts/
