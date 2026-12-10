@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -43,13 +44,10 @@ fun GroupedSection(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = RowHorizontalPadding, bottom = 6.dp),
         )
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(CardShape)
-                .background(MaterialTheme.colorScheme.surface),
-            content = rows,
-        )
+        // A Surface, not a plain background, so row text gets onSurface instead of the default black.
+        Surface(shape = CardShape, color = MaterialTheme.colorScheme.surface) {
+            Column(modifier = Modifier.fillMaxWidth(), content = rows)
+        }
         footer?.let {
             Text(
                 it,
