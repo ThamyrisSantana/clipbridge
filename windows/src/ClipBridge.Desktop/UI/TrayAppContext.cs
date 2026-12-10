@@ -49,7 +49,7 @@ internal sealed class TrayAppContext : ApplicationContext
             }
         };
 
-        _clipboard.TextCopied += OnLocalTextCopied;
+        _clipboard.Copied += OnLocalCopied;
         _server.MessageReceived += message => _ui.Post(_ => OnMessage(message), null);
         _server.PeerDisconnected += () => _ui.Post(_ => SetStatus(UiText.StatusWaiting), null);
     }
@@ -69,13 +69,12 @@ internal sealed class TrayAppContext : ApplicationContext
         base.Dispose(disposing);
     }
 
-    private void OnLocalTextCopied(string text)
+    private void OnLocalCopied(ClipboardContent content)
     {
         // Only counted as synced when a phone is there to receive it.
-        var clip = new ClipMessage(text);
-        if (_server.IsConnected && _echoGuard.ShouldSend(clip))
+        if (_server.IsConnected && _echoGuard.ShouldSend(content))
         {
-            _ = _server.SendAsync(clip);
+            _ = _server.SendAsync(content);
         }
     }
 
@@ -87,9 +86,9 @@ internal sealed class TrayAppContext : ApplicationContext
                 SetStatus(UiText.StatusConnected(hello.Name));
                 _pairingForm?.Close();
                 break;
-            case ClipMessage clip:
-                _echoGuard.MarkReceived(clip);
-                WindowsClipboard.SetText(clip.Text);
+            case ClipboardContent content:
+                _echoGuard.MarkReceived(content);
+                WindowsClipboard.Write(content);
                 break;
         }
     }

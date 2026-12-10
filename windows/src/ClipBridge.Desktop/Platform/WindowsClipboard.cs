@@ -1,11 +1,12 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
+using ClipBridge.Core.Protocol;
 
 namespace ClipBridge.Desktop.Platform;
 
 /// <summary>
-/// Reads and writes the Windows clipboard and reports text copies, through a message-only window
-/// registered with AddClipboardFormatListener. Use it on the UI thread.
+/// Reads and writes the Windows clipboard and reports copies of text and images, through a
+/// message-only window registered with AddClipboardFormatListener. Use it on the UI thread.
 /// </summary>
 internal sealed partial class WindowsClipboard : NativeWindow, IDisposable
 {
@@ -14,6 +15,12 @@ internal sealed partial class WindowsClipboard : NativeWindow, IDisposable
 
     // Password managers mark secrets with this format to keep them out of clipboard tools.
     private const string ExcludeFromMonitoringFormat = "ExcludeClipboardContentFromMonitorProcessing";
+
+    // Browsers and Office put the original PNG under this name, next to the bitmap.
+    private const string PngFormat = "PNG";
+
+    // The exact bytes of an image that came from the phone, so reading it back gives the same fingerprint.
+    private const string ImageBytesFormat = "ClipBridge.ImageBytes";
 
     public WindowsClipboard()
     {
@@ -24,10 +31,21 @@ internal sealed partial class WindowsClipboard : NativeWindow, IDisposable
         }
     }
 
-    public event Action<string>? TextCopied;
+    public event Action<ClipboardContent>? Copied;
 
-    /// <summary>Retries for a moment when another program holds the clipboard open.</summary>
-    public static void SetText(string text) => Clipboard.SetDataObject(text, copy: true, retryTimes: 10, retryDelay: 50);
+    /// <summary>Puts the content on the clipboard, retrying for a moment when another program holds it open.</summary>
+    public static void Write(ClipboardContent content)
+    {
+        switch (content)
+        {
+            case ClipMessage clip:
+                SetDataObject(clip.Text);
+                break;
+            case ImageMessage image:
+                WriteImage(image);
+                break;
+        }
+    }
 
     public void Dispose()
     {
@@ -37,20 +55,57 @@ internal sealed partial class WindowsClipboard : NativeWindow, IDisposable
 
     protected override void WndProc(ref Message m)
     {
-        if (m.Msg == WmClipboardUpdate && TryGetText() is { } text)
+        if (m.Msg == WmClipboardUpdate && TryRead() is { } content)
         {
-            TextCopied?.Invoke(text);
+            Copied?.Invoke(content);
         }
 
         base.WndProc(ref m);
     }
 
-    private static string? TryGetText()
+    private static void SetDataObject(object data) => Clipboard.SetDataObject(data, copy: true, retryTimes: 10, retryDelay: 50);
+
+    private static void WriteImage(ImageMessage image)
+    {
+        using var stream = new MemoryStream(image.Bytes, writable: false);
+        Bitmap bitmap;
+        try
+        {
+            using var decoded = Image.FromStream(stream);
+            bitmap = new Bitmap(decoded);
+        }
+        catch (ArgumentException)
+        {
+            // Right signature, but not a readable image.
+            return;
+        }
+
+        using (bitmap)
+        {
+            var data = new DataObject();
+            data.SetImage(bitmap);
+            data.SetData(ImageBytesFormat, new MemoryStream(image.Bytes, writable: false));
+            if (image.Format == ImageFormat.Png)
+            {
+                data.SetData(PngFormat, new MemoryStream(image.Bytes, writable: false));
+            }
+
+            SetDataObject(data);
+        }
+    }
+
+    private static ClipboardContent? TryRead()
     {
         try
         {
-            return Clipboard.ContainsText() && !Clipboard.ContainsData(ExcludeFromMonitoringFormat)
-                ? Clipboard.GetText()
+            if (Clipboard.ContainsData(ExcludeFromMonitoringFormat))
+            {
+                return null;
+            }
+
+            // Text wins: apps such as Excel put a picture of copied text next to it.
+            return Clipboard.ContainsText() ? new ClipMessage(Clipboard.GetText())
+                : ReadImageBytes() is { } bytes ? new ImageMessage(bytes)
                 : null;
         }
         catch (ExternalException)
@@ -59,6 +114,27 @@ internal sealed partial class WindowsClipboard : NativeWindow, IDisposable
             return null;
         }
     }
+
+    private static byte[]? ReadImageBytes()
+    {
+        if ((ReadStream(ImageBytesFormat) ?? ReadStream(PngFormat)) is { } original)
+        {
+            return original;
+        }
+
+        using var image = Clipboard.GetImage();
+        if (image is null)
+        {
+            return null;
+        }
+
+        using var png = new MemoryStream();
+        image.Save(png, System.Drawing.Imaging.ImageFormat.Png);
+        return png.ToArray();
+    }
+
+    private static byte[]? ReadStream(string format) =>
+        Clipboard.TryGetData<MemoryStream>(format, out var stream) ? stream.ToArray() : null;
 
     [LibraryImport("user32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
