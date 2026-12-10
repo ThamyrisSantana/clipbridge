@@ -9,7 +9,14 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AssemblyName>ClipBridge</AssemblyName>
     <RootNamespace>ClipBridge.Desktop</RootNamespace>
+    <Version>0.1.0</Version>
+    <Product>ClipBridge</Product>
+    <ApplicationIcon>Assets\ClipBridge.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Assets\ClipBridge.ico" LogicalName="ClipBridge.ico" />
+  </ItemGroup>
 
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />

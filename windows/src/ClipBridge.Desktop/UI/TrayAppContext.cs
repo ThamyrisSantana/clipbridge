@@ -39,7 +39,7 @@ internal sealed class TrayAppContext : ApplicationContext
         ]);
         MacMenuRenderer.Apply(menu);
 
-        _tray = new NotifyIcon { Icon = AppIcon.Create(), Text = UiText.AppName, ContextMenuStrip = menu, Visible = true };
+        _tray = new NotifyIcon { Icon = AppIcon.Load(SystemInformation.SmallIconSize), Text = UiText.AppName, ContextMenuStrip = menu, Visible = true };
         // Left click opens the same menu as right click, like a macOS menu bar item.
         _tray.MouseUp += (_, e) =>
         {
