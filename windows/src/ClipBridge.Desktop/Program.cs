@@ -1,4 +1,3 @@
-using ClipBridge.Core.Pairing;
 using ClipBridge.Core.Security;
 using ClipBridge.Desktop.Networking;
 using ClipBridge.Desktop.Storage;
@@ -36,15 +35,8 @@ internal static class Program
             return;
         }
 
-        PairingInfo NewPairing()
-        {
-            var current = settings.RotateToken();
-            return new PairingInfo(current.DeviceId, Environment.MachineName, current.Port, fingerprint, current.Token,
-                LocalNetwork.GetIPv4Addresses());
-        }
-
         using (MdnsAdvertiser.TryStart(settings.Current.DeviceId, port))
-        using (var tray = new TrayAppContext(server, NewPairing))
+        using (var tray = new TrayAppContext(server, new PairingService(settings, fingerprint)))
         {
             Application.Run(tray);
         }

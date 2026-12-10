@@ -13,7 +13,7 @@
     <string name="pairing_scan">Parear com o PC</string>
     <string name="pairing_scan_again">Parear de novo</string>
     <string name="pairing_unpair">Desparear</string>
-    <string name="pairing_rejected_hint">O PC gerou um novo código de pareamento. Escaneie o código novo para voltar a conectar.</string>
+    <string name="pairing_rejected_hint">Este celular foi despareado no PC. Abra \"Parear celular\" no PC e escaneie o código de novo.</string>
     <string name="pairing_invalid_code">Esse não é um código do ClipBridge.</string>
 
     <string name="manual_title">Do celular para o PC</string>

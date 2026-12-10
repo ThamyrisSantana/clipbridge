@@ -1,8 +1,8 @@
-using ClipBridge.Core.Pairing;
 using ClipBridge.Core.Protocol;
 using ClipBridge.Core.Sync;
 using ClipBridge.Desktop.Networking;
 using ClipBridge.Desktop.Platform;
+using ClipBridge.Desktop.Storage;
 
 namespace ClipBridge.Desktop.UI;
 
@@ -10,7 +10,7 @@ namespace ClipBridge.Desktop.UI;
 internal sealed class TrayAppContext : ApplicationContext
 {
     private readonly SyncServer _server;
-    private readonly Func<PairingInfo> _newPairing;
+    private readonly PairingService _pairing;
     private readonly SynchronizationContext _ui = new WindowsFormsSynchronizationContext();
     private readonly WindowsClipboard _clipboard = new();
     private readonly ClipboardEchoGuard _echoGuard = new();
@@ -18,11 +18,10 @@ internal sealed class TrayAppContext : ApplicationContext
     private readonly ToolStripMenuItem _status = new(UiText.StatusWaiting) { Enabled = false };
     private PairingForm? _pairingForm;
 
-    /// <param name="newPairing">Issues a new token and returns what the QR code must carry.</param>
-    public TrayAppContext(SyncServer server, Func<PairingInfo> newPairing)
+    public TrayAppContext(SyncServer server, PairingService pairing)
     {
         _server = server;
-        _newPairing = newPairing;
+        _pairing = pairing;
 
         var startWithWindows = new ToolStripMenuItem(UiText.StartWithWindows) { Checked = StartupRegistration.IsEnabled, CheckOnClick = true };
         startWithWindows.CheckedChanged += (_, _) => StartupRegistration.SetEnabled(startWithWindows.Checked);
@@ -32,6 +31,8 @@ internal sealed class TrayAppContext : ApplicationContext
             _status,
             new ToolStripSeparator(),
             new ToolStripMenuItem(UiText.PairPhone, null, (_, _) => ShowPairing()),
+            new ToolStripMenuItem(UiText.UnpairPhone, null, (_, _) => ConfirmUnpair()),
+            new ToolStripSeparator(),
             startWithWindows,
             new ToolStripSeparator(),
             new ToolStripMenuItem(UiText.Exit, null, (_, _) => ExitThread()),
@@ -39,7 +40,6 @@ internal sealed class TrayAppContext : ApplicationContext
         MacMenuRenderer.Apply(menu);
 
         _tray = new NotifyIcon { Icon = AppIcon.Create(), Text = UiText.AppName, ContextMenuStrip = menu, Visible = true };
-        _tray.DoubleClick += (_, _) => ShowPairing();
 
         _clipboard.TextCopied += OnLocalTextCopied;
         _server.MessageReceived += message => _ui.Post(_ => OnMessage(message), null);
@@ -93,11 +93,24 @@ internal sealed class TrayAppContext : ApplicationContext
             return;
         }
 
-        var pairing = _newPairing();
-        _server.DisconnectPeer();
+        var pairing = _pairing.Current();
         _pairingForm = new PairingForm(pairing.ToUri(), pairing.Name);
         _pairingForm.FormClosed += (_, _) => _pairingForm = null;
         _pairingForm.Show();
+    }
+
+    private void ConfirmUnpair()
+    {
+        var answer = MessageBox.Show(UiText.UnpairConfirmation, UiText.UnpairPhone, MessageBoxButtons.OKCancel,
+            MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
+        if (answer != DialogResult.OK)
+        {
+            return;
+        }
+
+        _pairingForm?.Close();
+        _pairing.Revoke();
+        _server.DisconnectPeer();
     }
 
     private void SetStatus(string status)

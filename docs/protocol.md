@@ -18,7 +18,7 @@ clipbridge://pair?v=1&id=<deviceId>&name=<pcName>&port=<port>&fp=<fingerprint>&t
 | `name`    | Display name of the PC. |
 | `port`    | TCP port of the TLS WebSocket server. |
 | `fp`      | SHA-256 of the PC's TLS certificate (DER), base64url without padding. |
-| `token`   | Shared secret (32 random bytes, base64url). Showing a new QR code rotates it. |
+| `token`   | Shared secret (32 random bytes, base64url). Stays the same until the user unpairs the phone on the PC, which rotates it. |
 | `hosts`   | IPv4 addresses of the PC when the code was made; a fallback when mDNS fails. |
 
 Scanning the code is the whole trust ceremony: the phone pins `fp` and keeps `token`.

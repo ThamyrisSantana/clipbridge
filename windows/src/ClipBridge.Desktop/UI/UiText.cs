@@ -6,6 +6,10 @@ internal static class UiText
     public const string AppName = "ClipBridge";
     public const string StatusWaiting = "Aguardando o celular";
     public const string PairPhone = "Parear celular…";
+    public const string UnpairPhone = "Desparear celular";
+
+    public const string UnpairConfirmation =
+        "O celular pareado será desconectado e só volta a se conectar escaneando um novo código de pareamento.";
     public const string StartWithWindows = "Iniciar com o Windows";
     public const string Exit = "Sair";
     public const string PairingTitle = "Parear celular";
