@@ -12,7 +12,6 @@ public static class ImageFormats
 
     private static ReadOnlySpan<byte> JpegSignature => [0xFF, 0xD8, 0xFF];
 
-    /// <summary>Recognizes the formats the protocol accepts by their file signature.</summary>
     public static ImageFormat? Detect(ReadOnlySpan<byte> bytes) =>
         bytes.StartsWith(PngSignature) ? ImageFormat.Png
         : bytes.StartsWith(JpegSignature) ? ImageFormat.Jpeg

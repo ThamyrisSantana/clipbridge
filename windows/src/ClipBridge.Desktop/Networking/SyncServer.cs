@@ -54,7 +54,6 @@ internal sealed class SyncServer : IAsyncDisposable
         return server;
     }
 
-    /// <summary>Sends to the connected phone; does nothing when none is connected.</summary>
     public async Task SendAsync(ProtocolMessage message)
     {
         if (Volatile.Read(ref _peer) is not { State: WebSocketState.Open } socket)
@@ -79,7 +78,6 @@ internal sealed class SyncServer : IAsyncDisposable
         }
     }
 
-    /// <summary>Drops the current phone, for example after a new pairing token was issued.</summary>
     public void DisconnectPeer() => Volatile.Read(ref _peer)?.Abort();
 
     public async ValueTask DisposeAsync()

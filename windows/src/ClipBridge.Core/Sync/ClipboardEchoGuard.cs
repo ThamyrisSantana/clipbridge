@@ -11,7 +11,6 @@ public sealed class ClipboardEchoGuard
     private readonly Lock _gate = new();
     private string? _lastSynced;
 
-    /// <summary>Returns true, and remembers the content, when a local change should go to the peer.</summary>
     public bool ShouldSend(ClipboardContent content)
     {
         if (!content.IsSyncable())
@@ -32,7 +31,6 @@ public sealed class ClipboardEchoGuard
         }
     }
 
-    /// <summary>Records content that came from the peer, so its echo is not sent back.</summary>
     public void MarkReceived(ClipboardContent content)
     {
         var fingerprint = content.Fingerprint();

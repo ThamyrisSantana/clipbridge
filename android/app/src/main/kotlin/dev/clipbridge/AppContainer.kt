@@ -11,7 +11,6 @@ import dev.clipbridge.net.PcLocator
 import dev.clipbridge.pairing.PairingStore
 import dev.clipbridge.sync.SyncEngine
 
-/** The app's singletons, built once per process. */
 class AppContainer(context: Context) {
     val pairingStore = PairingStore(context)
     val images = ClipboardImages(context)

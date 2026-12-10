@@ -1,6 +1,3 @@
-; Per-user installer for the ClipBridge tray app. Built by windows/build-installer.ps1, which
-; passes PublishDir (the self-contained publish output) and OutputDir.
-
 #ifndef PublishDir
   #error Pass /DPublishDir=<folder with ClipBridge.exe>
 #endif

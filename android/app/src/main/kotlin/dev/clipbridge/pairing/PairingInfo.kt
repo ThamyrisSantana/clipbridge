@@ -5,7 +5,6 @@ import java.net.URI
 import java.net.URISyntaxException
 import java.net.URLDecoder
 
-/** Everything needed to find and trust the PC, read from its QR code (see docs/protocol.md). */
 @Serializable
 data class PairingInfo(
     val deviceId: String,
@@ -21,7 +20,6 @@ data class PairingInfo(
         private const val SUPPORTED_VERSION = "1"
         private val PORT_RANGE = 1..65_535
 
-        /** Parses a pairing URI; returns null for anything that is not a complete v1 pairing code. */
         fun parse(uri: String): PairingInfo? {
             val parsed = try {
                 URI(uri)

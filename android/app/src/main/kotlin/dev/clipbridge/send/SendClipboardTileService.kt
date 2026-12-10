@@ -5,7 +5,6 @@ import android.content.Intent
 import android.os.Build
 import android.service.quicksettings.TileService
 
-/** Quick Settings tile: one tap sends the clipboard to the PC. */
 class SendClipboardTileService : TileService() {
     override fun onClick() {
         val intent = SendActivity.clipboardIntent(this).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

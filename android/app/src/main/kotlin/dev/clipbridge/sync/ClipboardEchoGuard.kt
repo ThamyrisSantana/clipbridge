@@ -11,7 +11,6 @@ import dev.clipbridge.protocol.ClipboardContent
 class ClipboardEchoGuard {
     private var lastSynced: String? = null
 
-    /** Returns true, and remembers the content, when a local change should go to the PC. */
     fun shouldSend(content: ClipboardContent): Boolean {
         if (!content.isSyncable()) return false
         val fingerprint = content.fingerprint()
@@ -20,7 +19,6 @@ class ClipboardEchoGuard {
         return true
     }
 
-    /** Records content that came from the PC, so its echo is not sent back. */
     fun markReceived(content: ClipboardContent) {
         lastSynced = content.fingerprint()
     }

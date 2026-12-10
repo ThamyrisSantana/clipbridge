@@ -15,7 +15,6 @@ import java.io.IOException
 import java.io.InputStream
 import kotlin.math.roundToInt
 
-/** Turns image URIs into the PNG or JPEG bytes the protocol carries, and back. */
 class ClipboardImages(context: Context) {
     private val context = context.applicationContext
     private val folder = File(this.context.cacheDir, FOLDER)
@@ -37,7 +36,6 @@ class ClipboardImages(context: Context) {
         }
     }
 
-    /** Stores the image in this app's cache and returns a URI the apps that paste it may read. */
     suspend fun save(image: ImageMessage): Uri? = withContext(Dispatchers.IO) {
         val format = image.format ?: return@withContext null
         folder.mkdirs()

@@ -33,7 +33,6 @@ internal sealed partial class WindowsClipboard : NativeWindow, IDisposable
 
     public event Action<ClipboardContent>? Copied;
 
-    /// <summary>Puts the content on the clipboard, retrying for a moment when another program holds it open.</summary>
     public static void Write(ClipboardContent content)
     {
         switch (content)

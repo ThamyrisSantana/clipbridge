@@ -2,7 +2,6 @@ using System.Drawing.Drawing2D;
 
 namespace ClipBridge.Desktop.UI;
 
-/// <summary>A white card with rounded corners and a hairline border.</summary>
 internal sealed class RoundedPanel : Panel
 {
     public RoundedPanel()

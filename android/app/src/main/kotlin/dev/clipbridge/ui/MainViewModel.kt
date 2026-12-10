@@ -26,7 +26,6 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
             MainUiState(pairedPcName = pairing?.name, connection = connection)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), MainUiState())
 
-    /** Saves the pairing from a scanned QR code; false when the code is not a ClipBridge code. */
     fun pair(scanned: String): Boolean {
         val pairing = PairingInfo.parse(scanned) ?: return false
         viewModelScope.launch { container.pairingStore.save(pairing) }

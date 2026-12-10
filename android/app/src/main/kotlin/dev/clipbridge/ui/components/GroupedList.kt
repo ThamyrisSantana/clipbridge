@@ -25,9 +25,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
-// Inset grouped list, as in macOS System Settings: a caption above, white rounded card, hairline
-// separators between rows, a gray footnote below.
-
 private val CardShape = RoundedCornerShape(12.dp)
 private val RowHorizontalPadding = 16.dp
 
@@ -59,7 +56,6 @@ fun GroupedSection(
     }
 }
 
-/** A row; tappable when [onClick] is set. [trailing] sits at the right edge. */
 @Composable
 fun GroupedRow(
     onClick: (() -> Unit)? = null,
@@ -80,7 +76,6 @@ fun GroupedRow(
     }
 }
 
-/** A tappable row whose label is the action, in the accent color (or red when destructive). */
 @Composable
 fun GroupedActionRow(label: String, destructive: Boolean = false, onClick: () -> Unit) {
     GroupedRow(onClick = onClick) {
@@ -92,7 +87,6 @@ fun GroupedActionRow(label: String, destructive: Boolean = false, onClick: () ->
     }
 }
 
-/** Hairline between rows, inset from the leading edge like macOS lists. */
 @Composable
 fun GroupedDivider() {
     HorizontalDivider(

@@ -2,7 +2,6 @@ using System.Runtime.InteropServices;
 
 namespace ClipBridge.Desktop.Platform;
 
-/// <summary>Rounded window corners through DWM (Windows 11; older versions keep square corners).</summary>
 internal static partial class WindowCorners
 {
     private const int DwmwaWindowCornerPreference = 33;

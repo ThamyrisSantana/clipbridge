@@ -3,7 +3,6 @@ using ClipBridge.Desktop.Platform;
 
 namespace ClipBridge.Desktop.UI;
 
-/// <summary>Draws a context menu like a macOS menu: white, rounded, blue highlight with white text.</summary>
 internal sealed class MacMenuRenderer : ToolStripProfessionalRenderer
 {
     private const int HighlightInset = 5;

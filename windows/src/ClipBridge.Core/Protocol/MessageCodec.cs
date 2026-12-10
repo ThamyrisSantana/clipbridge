@@ -4,12 +4,10 @@ using System.Text.Json.Serialization;
 
 namespace ClipBridge.Core.Protocol;
 
-/// <summary>A WebSocket message: binary frames carry images, text frames carry JSON.</summary>
 public sealed record Frame(bool IsBinary, ReadOnlyMemory<byte> Payload);
 
 public static class MessageCodec
 {
-    /// <summary>Largest clipboard text that is synced, in UTF-8 bytes.</summary>
     public const int MaxTextBytes = 1024 * 1024;
 
     /// <summary>Largest clipboard image that is synced. OkHttp, on the phone, queues at most 16 MiB.</summary>
@@ -22,7 +20,6 @@ public static class MessageCodec
         ? new Frame(IsBinary: true, image.Bytes)
         : new Frame(IsBinary: false, Encoding.UTF8.GetBytes(JsonSerializer.Serialize(message, ProtocolJsonContext.Default.ProtocolMessage)));
 
-    /// <summary>Decodes a frame, or returns null for malformed JSON, unknown types and unsupported images.</summary>
     public static ProtocolMessage? TryDecode(Frame frame)
     {
         if (frame.IsBinary)

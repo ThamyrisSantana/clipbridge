@@ -3,7 +3,6 @@ using QRCoder;
 
 namespace ClipBridge.Desktop.UI;
 
-/// <summary>Shows the pairing QR code on a card, in the macOS-like style of <see cref="MacStyle"/>.</summary>
 internal sealed class PairingForm : Form
 {
     private const int PixelsPerModule = 6;

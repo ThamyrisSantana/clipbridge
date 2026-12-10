@@ -14,7 +14,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-/** Status colors that Material's scheme has no slot for. */
 @Immutable
 data class StatusColors(val success: Color, val warning: Color, val neutral: Color)
 
@@ -23,7 +22,6 @@ val LocalStatusColors = staticCompositionLocalOf { LightStatus }
 private val LightStatus = StatusColors(success = Color(0xFF34C759), warning = Color(0xFFFF9500), neutral = Color(0xFF8E8E93))
 private val DarkStatus = StatusColors(success = Color(0xFF30D158), warning = Color(0xFFFF9F0A), neutral = Color(0xFF8E8E93))
 
-// macOS / iOS system colors: grouped background, white cards, system blue, hairline separators.
 private val LightColors = lightColorScheme(
     primary = Color(0xFF007AFF),
     onPrimary = Color.White,

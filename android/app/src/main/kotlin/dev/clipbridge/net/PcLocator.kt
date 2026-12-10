@@ -19,7 +19,6 @@ import kotlin.time.Duration.Companion.seconds
 class PcLocator(context: Context) {
     private val nsd = requireNotNull(context.applicationContext.getSystemService<NsdManager>())
 
-    /** The PC's IPv4 address, or null when it does not answer in time. */
     suspend fun find(deviceId: String): String? = withTimeoutOrNull(RESOLVE_TIMEOUT) {
         val service = NsdServiceInfo().apply {
             serviceName = "clipbridge-$deviceId"

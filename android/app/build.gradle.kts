@@ -25,7 +25,7 @@ android {
     }
 
     // The release key stays outside the repository; its location and password come from
-    // ~/.gradle/gradle.properties (see README). Without them, release builds are left unsigned.
+    // ~/.gradle/gradle.properties (see docs/releasing.md). Without them, release builds are left unsigned.
     val signingStore = providers.gradleProperty("clipbridge.signing.storeFile").orNull
     signingConfigs {
         if (signingStore != null) {

@@ -15,7 +15,6 @@ import javax.net.ssl.X509TrustManager
  * (an IP address that changes) can vouch for it; the pin is the whole trust decision.
  */
 object PinnedTls {
-    // The host name is not checked: the pinned fingerprint already identifies the PC.
     @SuppressLint("BadHostnameVerifier")
     fun pinnedTo(client: OkHttpClient, fingerprint: String): OkHttpClient {
         val trustManager = FingerprintTrustManager(fingerprint)

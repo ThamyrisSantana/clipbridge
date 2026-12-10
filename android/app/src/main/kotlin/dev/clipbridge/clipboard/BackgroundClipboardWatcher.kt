@@ -27,7 +27,6 @@ class BackgroundClipboardWatcher(
     @Volatile
     private var lastHandledAt = 0L
 
-    /** Watches until cancelled. */
     suspend fun watch(): Unit = coroutineScope {
         val listener = ClipboardManager.OnPrimaryClipChangedListener {
             // Undispatched, so the clipboard is read at once, while the change is current.

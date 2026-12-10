@@ -13,10 +13,8 @@ namespace ClipBridge.Core.Protocol;
 [JsonDerivedType(typeof(ClipMessage), "clip")]
 public abstract record ProtocolMessage;
 
-/// <summary>First message from the phone after it connects.</summary>
 public sealed record HelloMessage(string Name) : ProtocolMessage;
 
-/// <summary>Something a clipboard holds that is synced, in either direction.</summary>
 public abstract record ClipboardContent : ProtocolMessage
 {
     /// <summary>Whether it is non-empty and within the protocol limits.</summary>
@@ -26,7 +24,6 @@ public abstract record ClipboardContent : ProtocolMessage
     public abstract string Fingerprint();
 }
 
-/// <summary>New clipboard text.</summary>
 public sealed record ClipMessage(string Text) : ClipboardContent
 {
     public override bool IsSyncable() =>
@@ -35,7 +32,6 @@ public sealed record ClipMessage(string Text) : ClipboardContent
     public override string Fingerprint() => $"text:{Text}";
 }
 
-/// <summary>A new clipboard image: the bytes of a PNG or JPEG file.</summary>
 public sealed record ImageMessage(byte[] Bytes) : ClipboardContent
 {
     public ImageFormat? Format => ImageFormats.Detect(Bytes);

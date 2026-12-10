@@ -2,7 +2,6 @@ using System.Text;
 
 namespace ClipBridge.Core.Pairing;
 
-/// <summary>Everything the phone needs to find and trust this PC; shown as a QR code.</summary>
 public sealed record PairingInfo(
     string DeviceId,
     string Name,

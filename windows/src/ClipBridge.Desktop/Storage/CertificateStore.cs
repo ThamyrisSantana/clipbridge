@@ -3,7 +3,6 @@ using System.Security.Cryptography.X509Certificates;
 
 namespace ClipBridge.Desktop.Storage;
 
-/// <summary>The PC's self-signed TLS certificate. The phone pins its fingerprint when it scans the QR code.</summary>
 internal static class CertificateStore
 {
     private const string FileName = "certificate.bin";

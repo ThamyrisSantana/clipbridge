@@ -1,6 +1,5 @@
 namespace ClipBridge.Desktop.UI;
 
-/// <summary>Text the user sees (pt-BR).</summary>
 internal static class UiText
 {
     public const string AppName = "ClipBridge";

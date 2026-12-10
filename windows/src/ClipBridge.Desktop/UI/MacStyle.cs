@@ -2,7 +2,6 @@ using System.Drawing.Drawing2D;
 
 namespace ClipBridge.Desktop.UI;
 
-/// <summary>A macOS-like look: light neutral surfaces, system blue accent, soft rounded shapes.</summary>
 internal static class MacStyle
 {
     public static readonly Color WindowBackground = Color.FromArgb(0xF5, 0xF5, 0xF7);

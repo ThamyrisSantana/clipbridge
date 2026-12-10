@@ -74,7 +74,6 @@ class SendActivity : ComponentActivity() {
     companion object {
         private const val EXTRA_SILENT = "dev.clipbridge.extra.SILENT"
 
-        /** Sends what is on the clipboard. */
         fun clipboardIntent(context: Context) = Intent(context, SendActivity::class.java)
 
         /** Same, started by the background watcher: a new task and no toast on every copy. */

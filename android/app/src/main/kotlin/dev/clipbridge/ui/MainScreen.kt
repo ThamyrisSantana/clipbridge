@@ -175,7 +175,6 @@ private fun AutoSyncSection(openOverlaySettings: () -> Unit) {
     }
 }
 
-/** A requirement with its state at the right: "Permitido", a "Permitir" link, or "Pendente". */
 @Composable
 private fun RequirementRow(label: String, granted: Boolean, onGrant: (() -> Unit)?) {
     val trailing = when {

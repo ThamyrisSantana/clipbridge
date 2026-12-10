@@ -16,6 +16,5 @@ internal sealed class PairingService(SettingsStore settings, string certificateF
             current.Token, LocalNetwork.GetIPv4Addresses());
     }
 
-    /// <summary>Issues a new token: the paired phone can no longer connect until it scans the new code.</summary>
     public void Revoke() => settings.RotateToken();
 }

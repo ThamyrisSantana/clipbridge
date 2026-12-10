@@ -22,10 +22,6 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
-/**
- * Keeps the process, the connection to the PC and the clipboard watcher alive while a PC is
- * paired. Stops itself when there is no pairing or the PC rejects it.
- */
 class SyncService : LifecycleService() {
     override fun onCreate() {
         super.onCreate()

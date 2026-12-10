@@ -27,7 +27,6 @@ internal sealed class SettingsStore
 
     public AppSettings Current => _current;
 
-    /// <summary>Issues a new pairing token; the previously paired phone can no longer connect.</summary>
     public AppSettings RotateToken() => _current = Save(_current with { Token = Secrets.NewToken() });
 
     private AppSettings? Load()

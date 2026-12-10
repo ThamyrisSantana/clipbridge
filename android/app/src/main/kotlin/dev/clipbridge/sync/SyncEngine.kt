@@ -29,7 +29,6 @@ sealed interface ConnectionState {
 
     data class Connected(val pcName: String) : ConnectionState
 
-    /** The PC no longer accepts this phone's token; only pairing again helps. */
     data object Rejected : ConnectionState
 }
 
@@ -53,7 +52,6 @@ class SyncEngine(
     private val _state = MutableStateFlow<ConnectionState>(ConnectionState.Disconnected)
     private var socket: WebSocket? = null
 
-    /** What the user sent while the PC was away; goes out as soon as it is back. */
     private var pending: ClipboardContent? = null
 
     val state: StateFlow<ConnectionState> = _state.asStateFlow()
@@ -91,7 +89,6 @@ class SyncEngine(
         }
     }
 
-    /** Sends local clipboard content to the PC, or holds it until the PC connects. */
     @MainThread
     fun sendLocal(content: ClipboardContent): SendResult {
         if (socket == null) {
