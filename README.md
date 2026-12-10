@@ -18,8 +18,12 @@ Shared clipboard between an Android phone and a Windows PC, over the local netwo
 ### PC
 
 ```powershell
-dotnet run --project windows/src/ClipBridge.Desktop
+powershell -ExecutionPolicy Bypass -File windows/install.ps1
 ```
+
+This installs `ClipBridge.exe` to `%LOCALAPPDATA%\Programs\ClipBridge`, adds a Start menu shortcut
+and starts it. Run it again to update; the pairing is kept. Turn on **Iniciar com o Windows** in the
+tray menu to start it at sign-in.
 
 On first run Windows Firewall asks to allow the app on private networks: allow it. Then open the
 tray icon → **Parear celular** to show the QR code.
@@ -52,6 +56,7 @@ share menu and the app shortcut still send with one tap.
 ## Development
 
 ```powershell
+dotnet run --project windows/src/ClipBridge.Desktop
 dotnet test windows
 cd android; ./gradlew testDebugUnitTest lintDebug
 ```
