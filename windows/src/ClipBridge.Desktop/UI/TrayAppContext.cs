@@ -36,6 +36,7 @@ internal sealed class TrayAppContext : ApplicationContext
             new ToolStripSeparator(),
             new ToolStripMenuItem(UiText.Exit, null, (_, _) => ExitThread()),
         ]);
+        MacMenuRenderer.Apply(menu);
 
         _tray = new NotifyIcon { Icon = AppIcon.Create(), Text = UiText.AppName, ContextMenuStrip = menu, Visible = true };
         _tray.DoubleClick += (_, _) => ShowPairing();

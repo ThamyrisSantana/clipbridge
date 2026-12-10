@@ -4,12 +4,11 @@ using System.Runtime.InteropServices;
 
 namespace ClipBridge.Desktop.UI;
 
-/// <summary>Draws the tray icon: the system "paste" glyph on a blue disc, so no image file is needed.</summary>
+/// <summary>Draws the tray icon: the system "paste" glyph on a disc in the accent color, so no image file is needed.</summary>
 internal static partial class AppIcon
 {
     private const int Size = 32;
     private const string PasteGlyph = "";
-    private static readonly Color Accent = Color.FromArgb(0x25, 0x63, 0xEB);
 
     public static Icon Create()
     {
@@ -18,7 +17,7 @@ internal static partial class AppIcon
         {
             graphics.SmoothingMode = SmoothingMode.AntiAlias;
             graphics.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
-            using var background = new SolidBrush(Accent);
+            using var background = new SolidBrush(MacStyle.Accent);
             graphics.FillEllipse(background, 0, 0, Size - 1, Size - 1);
 
             using var font = new Font("Segoe MDL2 Assets", 16, GraphicsUnit.Pixel);
