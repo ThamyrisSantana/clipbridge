@@ -2,7 +2,6 @@ using System.Net;
 using System.Net.Sockets;
 using System.Net.WebSockets;
 using System.Security.Cryptography.X509Certificates;
-using System.Text;
 using ClipBridge.Core.Protocol;
 using ClipBridge.Core.Security;
 using ClipBridge.Desktop.Networking;
@@ -56,6 +55,27 @@ public sealed class SyncServerTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Delivers_images_larger_than_one_receive_chunk()
+    {
+        var received = new TaskCompletionSource<ProtocolMessage>();
+        _server.MessageReceived += message => received.TrySetResult(message);
+        using var phone = await ConnectAsync(Token);
+        var bytes = new byte[300 * 1024];
+        Random.Shared.NextBytes(bytes);
+        new byte[] { 0xFF, 0xD8, 0xFF }.CopyTo(bytes, 0);
+
+        await SendAsync(phone, new ImageMessage(bytes));
+        var fromPhone = Assert.IsType<ImageMessage>(await received.Task.WaitAsync(Timeout));
+        Assert.True(bytes.SequenceEqual(fromPhone.Bytes));
+
+        // Read while the server sends: a frame this large does not fit in the socket buffers.
+        var receiving = ReceiveAsync(phone);
+        await _server.SendAsync(new ImageMessage(bytes));
+        var fromPc = Assert.IsType<ImageMessage>(await receiving);
+        Assert.True(bytes.SequenceEqual(fromPc.Bytes));
+    }
+
+    [Fact]
     public async Task Reports_the_disconnect_of_the_current_phone_only()
     {
         var disconnects = 0;
@@ -93,15 +113,28 @@ public sealed class SyncServerTests : IAsyncLifetime
         }
     }
 
-    private static Task SendAsync(WebSocket socket, ProtocolMessage message) =>
-        socket.SendAsync(Encoding.UTF8.GetBytes(MessageCodec.Encode(message)), WebSocketMessageType.Text, true, CancellationToken.None);
+    private static async Task SendAsync(WebSocket socket, ProtocolMessage message)
+    {
+        var frame = MessageCodec.Encode(message);
+        var type = frame.IsBinary ? WebSocketMessageType.Binary : WebSocketMessageType.Text;
+        using var timeout = new CancellationTokenSource(Timeout);
+        await socket.SendAsync(frame.Payload, type, endOfMessage: true, timeout.Token);
+    }
 
     private static async Task<ProtocolMessage?> ReceiveAsync(WebSocket socket)
     {
-        var buffer = new byte[4096];
         using var timeout = new CancellationTokenSource(Timeout);
-        var result = await socket.ReceiveAsync(buffer, timeout.Token);
-        return MessageCodec.TryDecode(Encoding.UTF8.GetString(buffer, 0, result.Count));
+        using var payload = new MemoryStream();
+        var buffer = new byte[16 * 1024];
+        ValueWebSocketReceiveResult result;
+        do
+        {
+            result = await socket.ReceiveAsync(buffer.AsMemory(), timeout.Token);
+            payload.Write(buffer, 0, result.Count);
+        }
+        while (!result.EndOfMessage);
+
+        return MessageCodec.TryDecode(new Frame(result.MessageType == WebSocketMessageType.Binary, payload.ToArray()));
     }
 
     private static int FreePort()

@@ -1,7 +1,6 @@
 using System.Buffers;
 using System.Net.WebSockets;
 using System.Security.Cryptography.X509Certificates;
-using System.Text;
 using ClipBridge.Core.Protocol;
 using ClipBridge.Core.Security;
 using Microsoft.AspNetCore.Builder;
@@ -63,11 +62,12 @@ internal sealed class SyncServer : IAsyncDisposable
             return;
         }
 
-        var frame = Encoding.UTF8.GetBytes(MessageCodec.Encode(message));
+        var frame = MessageCodec.Encode(message);
+        var type = frame.IsBinary ? WebSocketMessageType.Binary : WebSocketMessageType.Text;
         await _sendLock.WaitAsync().ConfigureAwait(false);
         try
         {
-            await socket.SendAsync(frame, WebSocketMessageType.Text, endOfMessage: true, CancellationToken.None).ConfigureAwait(false);
+            await socket.SendAsync(frame.Payload, type, endOfMessage: true, CancellationToken.None).ConfigureAwait(false);
         }
         catch (WebSocketException)
         {
@@ -147,8 +147,8 @@ internal sealed class SyncServer : IAsyncDisposable
                 continue;
             }
 
-            if (result.MessageType == WebSocketMessageType.Text
-                && MessageCodec.TryDecode(Encoding.UTF8.GetString(frame.WrittenSpan)) is { } message)
+            var isBinary = result.MessageType == WebSocketMessageType.Binary;
+            if (MessageCodec.TryDecode(new Frame(isBinary, frame.WrittenMemory)) is { } message)
             {
                 MessageReceived?.Invoke(message);
             }

@@ -72,9 +72,10 @@ internal sealed class TrayAppContext : ApplicationContext
     private void OnLocalTextCopied(string text)
     {
         // Only counted as synced when a phone is there to receive it.
-        if (_server.IsConnected && _echoGuard.ShouldSend(text))
+        var clip = new ClipMessage(text);
+        if (_server.IsConnected && _echoGuard.ShouldSend(clip))
         {
-            _ = _server.SendAsync(new ClipMessage(text));
+            _ = _server.SendAsync(clip);
         }
     }
 
@@ -87,7 +88,7 @@ internal sealed class TrayAppContext : ApplicationContext
                 _pairingForm?.Close();
                 break;
             case ClipMessage clip:
-                _echoGuard.MarkReceived(clip.Text);
+                _echoGuard.MarkReceived(clip);
                 WindowsClipboard.SetText(clip.Text);
                 break;
         }
