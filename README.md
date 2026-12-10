@@ -1,6 +1,7 @@
 # ClipBridge
 
-Shared clipboard between an Android phone and a Windows PC, over the local network.
+Shared clipboard between an Android phone and a Windows PC, over the local network. Syncs text
+and images (PNG or JPEG, up to 10 MiB).
 
 - Copy on the PC → paste on the phone. Automatic.
 - Copy on the phone → paste on the PC. One tap on the Quick Settings tile or via the share

@@ -40,7 +40,7 @@ The phone resolves that exact instance and then tries the `hosts` from the QR co
 
 ## Messages
 
-UTF-8 JSON text frames, with a `type` discriminator. Unknown types are ignored, so either side
+Text frames are UTF-8 JSON with a `type` discriminator. Unknown types are ignored, so either side
 can add types without breaking the other.
 
 ```json
@@ -53,8 +53,15 @@ can add types without breaking the other.
 | `hello` | phone → PC   | First message after connecting, names the phone. |
 | `clip`  | both         | New clipboard text. At most 1 MiB of UTF-8. |
 
+A binary frame is a new clipboard image, in either direction: the bytes of a PNG or JPEG file, at
+most 10 MiB (OkHttp, on the phone, queues at most 16 MiB). The format is told by the file signature;
+binary frames in any other format are ignored. Senders keep PNG and JPEG as they are and re-encode
+anything else.
+
 ## Echo suppression
 
-When a side receives a `clip` it writes the text to its own clipboard, which fires its own
-"clipboard changed" event. Each side remembers the last text it synced (sent or received) and
-never sends that same text back.
+When a side receives clipboard content it writes it to its own clipboard, which fires its own
+"clipboard changed" event. Each side remembers a fingerprint of the last content it synced (sent
+or received): the text itself, or the SHA-256 of the image bytes. It never sends content with that
+fingerprint back. So that a received image reads back as the same bytes, the PC also stores them
+under a private clipboard format, and the phone shares the file it saved.
