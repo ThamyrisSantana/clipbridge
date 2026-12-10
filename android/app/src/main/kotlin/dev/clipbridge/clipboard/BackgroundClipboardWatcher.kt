@@ -3,7 +3,9 @@ package dev.clipbridge.clipboard
 import android.content.ClipboardManager
 import android.content.Context
 import android.os.SystemClock
+import dev.clipbridge.protocol.ClipboardContent
 import dev.clipbridge.send.SendActivity
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
@@ -18,7 +20,7 @@ import kotlinx.coroutines.launch
 class BackgroundClipboardWatcher(
     context: Context,
     private val clipboard: AndroidClipboard,
-    private val onText: (String) -> Unit,
+    private val onCopied: (ClipboardContent) -> Unit,
 ) {
     private val context = context.applicationContext
 
@@ -26,8 +28,11 @@ class BackgroundClipboardWatcher(
     private var lastHandledAt = 0L
 
     /** Watches until cancelled. */
-    suspend fun watch() {
-        val listener = ClipboardManager.OnPrimaryClipChangedListener { clipboard.readText()?.let(onText) }
+    suspend fun watch(): Unit = coroutineScope {
+        val listener = ClipboardManager.OnPrimaryClipChangedListener {
+            // Undispatched, so the clipboard is read at once, while the change is current.
+            launch(start = CoroutineStart.UNDISPATCHED) { clipboard.read()?.let(onCopied) }
+        }
         clipboard.addListener(listener)
         try {
             if (AutoSyncStatus.of(context).isActive) watchDenials() else awaitCancellation()

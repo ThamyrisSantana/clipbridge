@@ -8,7 +8,9 @@ import dev.clipbridge.net.SocketEvent
 import dev.clipbridge.net.pcSocketEvents
 import dev.clipbridge.pairing.PairingInfo
 import dev.clipbridge.protocol.ClipMessage
+import dev.clipbridge.protocol.ClipboardContent
 import dev.clipbridge.protocol.HelloMessage
+import dev.clipbridge.protocol.ImageMessage
 import dev.clipbridge.protocol.MessageCodec
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,6 +18,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import okhttp3.OkHttpClient
 import okhttp3.WebSocket
+import okio.ByteString.Companion.toByteString
 import java.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
@@ -33,7 +36,7 @@ sealed interface ConnectionState {
 enum class SendResult { SENT, QUEUED, ALREADY_SYNCED }
 
 /**
- * Keeps the connection to the paired PC and moves clipboard text both ways. Confined to the main
+ * Keeps the connection to the paired PC and moves clipboard text and images both ways. Confined to the main
  * thread: OkHttp's callbacks reach it through a flow collected there.
  */
 class SyncEngine(
@@ -50,8 +53,8 @@ class SyncEngine(
     private val _state = MutableStateFlow<ConnectionState>(ConnectionState.Disconnected)
     private var socket: WebSocket? = null
 
-    /** Text the user sent while the PC was away; goes out as soon as it is back. */
-    private var pending: String? = null
+    /** What the user sent while the PC was away; goes out as soon as it is back. */
+    private var pending: ClipboardContent? = null
 
     val state: StateFlow<ConnectionState> = _state.asStateFlow()
 
@@ -88,14 +91,14 @@ class SyncEngine(
         }
     }
 
-    /** Sends local clipboard text to the PC, or holds it until the PC connects. */
+    /** Sends local clipboard content to the PC, or holds it until the PC connects. */
     @MainThread
-    fun sendLocalText(text: String): SendResult {
+    fun sendLocal(content: ClipboardContent): SendResult {
         if (socket == null) {
-            pending = text
+            pending = content
             return SendResult.QUEUED
         }
-        return if (sendNow(text)) SendResult.SENT else SendResult.ALREADY_SYNCED
+        return if (sendNow(content)) SendResult.SENT else SendResult.ALREADY_SYNCED
     }
 
     private suspend fun runSession(client: OkHttpClient, pairing: PairingInfo, host: String): SessionEnd {
@@ -106,7 +109,8 @@ class SyncEngine(
                     end = SessionEnd.CLOSED
                     onOpened(event.socket, pairing.name)
                 }
-                is SocketEvent.Received -> onFrame(event.frame)
+                is SocketEvent.TextFrame -> (MessageCodec.decode(event.text) as? ClipMessage)?.let { onReceived(it) }
+                is SocketEvent.BinaryFrame -> MessageCodec.decodeImage(event.bytes)?.let { onReceived(it) }
                 SocketEvent.Rejected -> end = SessionEnd.REJECTED
             }
         }
@@ -124,15 +128,18 @@ class SyncEngine(
         }
     }
 
-    private fun onFrame(frame: String) {
-        val message = MessageCodec.decode(frame) as? ClipMessage ?: return
-        echoGuard.markReceived(message.text)
-        clipboard.write(message.text)
+    private suspend fun onReceived(content: ClipboardContent) {
+        echoGuard.markReceived(content)
+        clipboard.write(content)
     }
 
-    private fun sendNow(text: String): Boolean {
-        if (!echoGuard.shouldSend(text)) return false
-        socket?.send(MessageCodec.encode(ClipMessage(text)))
+    private fun sendNow(content: ClipboardContent): Boolean {
+        val openSocket = socket ?: return false
+        if (!echoGuard.shouldSend(content)) return false
+        when (content) {
+            is ClipMessage -> openSocket.send(MessageCodec.encode(content))
+            is ImageMessage -> openSocket.send(content.bytes.toByteString())
+        }
         return true
     }
 

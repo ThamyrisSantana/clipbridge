@@ -7,8 +7,11 @@ import android.content.Context
 import android.os.Build
 import android.os.SystemClock
 import androidx.core.content.getSystemService
+import dev.clipbridge.protocol.ClipMessage
+import dev.clipbridge.protocol.ClipboardContent
+import dev.clipbridge.protocol.ImageMessage
 
-class AndroidClipboard(context: Context) {
+class AndroidClipboard(context: Context, private val images: ClipboardImages) {
     private val context = context.applicationContext
     private val manager = requireNotNull(this.context.getSystemService<ClipboardManager>())
 
@@ -18,18 +21,31 @@ class AndroidClipboard(context: Context) {
         private set
 
     /**
-     * The clipboard's text, or null when it is empty, not text, marked sensitive (passwords), or
-     * not readable because this app is not in focus.
+     * The clipboard's text or image, or null when it is empty, of another kind, marked sensitive
+     * (passwords), or not readable because this app is not in focus.
+     *
+     * The clipboard itself is read before the first suspension, so start this while the app has
+     * focus; only the image bytes load afterwards.
      */
-    fun readText(): String? {
+    suspend fun read(): ClipboardContent? {
         val clip = manager.primaryClip?.takeIf { it.itemCount > 0 } ?: return null
         if (clip.description.isSensitive()) return null
-        return clip.getItemAt(0).coerceToText(context)?.toString()?.takeIf(String::isNotEmpty)
+        val item = clip.getItemAt(0)
+        val imageUri = item.uri?.takeIf { clip.description.hasMimeType(IMAGE_MIME_TYPES) }
+        return if (imageUri != null) {
+            images.read(imageUri)
+        } else {
+            item.coerceToText(context)?.toString()?.takeIf(String::isNotEmpty)?.let(::ClipMessage)
+        }
     }
 
-    fun write(text: String) {
+    suspend fun write(content: ClipboardContent) {
+        val clip = when (content) {
+            is ClipMessage -> ClipData.newPlainText(LABEL, content.text)
+            is ImageMessage -> ClipData.newUri(context.contentResolver, LABEL, images.save(content) ?: return)
+        }
         lastWriteAt = SystemClock.elapsedRealtime()
-        manager.setPrimaryClip(ClipData.newPlainText(LABEL, text))
+        manager.setPrimaryClip(clip)
     }
 
     fun addListener(listener: ClipboardManager.OnPrimaryClipChangedListener) =
@@ -44,5 +60,6 @@ class AndroidClipboard(context: Context) {
 
     private companion object {
         const val LABEL = "ClipBridge"
+        const val IMAGE_MIME_TYPES = "image/*"
     }
 }

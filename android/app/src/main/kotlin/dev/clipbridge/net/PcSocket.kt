@@ -8,12 +8,15 @@ import okhttp3.Request
 import okhttp3.Response
 import okhttp3.WebSocket
 import okhttp3.WebSocketListener
+import okio.ByteString
 import java.net.HttpURLConnection
 
 sealed interface SocketEvent {
     data class Opened(val socket: WebSocket) : SocketEvent
 
-    data class Received(val frame: String) : SocketEvent
+    class TextFrame(val text: String) : SocketEvent
+
+    class BinaryFrame(val bytes: ByteArray) : SocketEvent
 
     /** The PC refused the token: it was paired again, with another phone or a new code. */
     data object Rejected : SocketEvent
@@ -33,7 +36,11 @@ fun OkHttpClient.pcSocketEvents(host: String, port: Int, token: String): Flow<So
             }
 
             override fun onMessage(webSocket: WebSocket, text: String) {
-                trySend(SocketEvent.Received(text))
+                trySend(SocketEvent.TextFrame(text))
+            }
+
+            override fun onMessage(webSocket: WebSocket, bytes: ByteString) {
+                trySend(SocketEvent.BinaryFrame(bytes.toByteArray()))
             }
 
             override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {

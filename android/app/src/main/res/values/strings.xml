@@ -17,7 +17,7 @@
     <string name="pairing_invalid_code">Esse não é um código do ClipBridge.</string>
 
     <string name="manual_title">Do celular para o PC</string>
-    <string name="manual_hint">Copie o texto e toque no botão ClipBridge das configurações rápidas. Também dá para usar Compartilhar → ClipBridge ou o atalho do ícone do app.</string>
+    <string name="manual_hint">Copie um texto ou uma imagem e toque no botão ClipBridge das configurações rápidas. Também dá para usar Compartilhar → ClipBridge ou o atalho do ícone do app.</string>
     <string name="manual_add_tile">Adicionar botão às configurações rápidas</string>
     <string name="manual_tile_hint">Adicione o botão \"Enviar ao PC\" ao editar as configurações rápidas.</string>
 
@@ -37,7 +37,7 @@
 
     <string name="send_sent">Enviado para o PC</string>
     <string name="send_queued">Será enviado quando o PC conectar</string>
-    <string name="send_already_synced">Esse texto já está no PC</string>
-    <string name="send_nothing">A área de transferência não tem texto</string>
+    <string name="send_already_synced">Isso já está no PC</string>
+    <string name="send_nothing">Não há texto nem imagem para enviar</string>
     <string name="send_not_paired">Pareie o ClipBridge com o PC primeiro</string>
 </resources>
