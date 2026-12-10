@@ -24,8 +24,23 @@ android {
         versionName = "0.1.0"
     }
 
+    // The release key stays outside the repository; its location and password come from
+    // ~/.gradle/gradle.properties (see README). Without them, release builds are left unsigned.
+    val signingStore = providers.gradleProperty("clipbridge.signing.storeFile").orNull
+    signingConfigs {
+        if (signingStore != null) {
+            create("release") {
+                storeFile = file(signingStore)
+                storePassword = providers.gradleProperty("clipbridge.signing.password").get()
+                keyAlias = providers.gradleProperty("clipbridge.signing.keyAlias").get()
+                keyPassword = storePassword
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
