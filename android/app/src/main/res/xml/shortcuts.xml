@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:icon="@drawable/ic_paste"
+        android:shortcutId="send_clipboard"
+        android:shortcutShortLabel="@string/tile_label"
+        android:shortcutLongLabel="@string/action_send_clipboard">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="dev.clipbridge.send.SendActivity"
+            android:targetPackage="dev.clipbridge" />
+    </shortcut>
+</shortcuts>

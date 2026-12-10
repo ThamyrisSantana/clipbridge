@@ -1,0 +1,27 @@
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+
+# .NET (windows/)
+bin/
+obj/
+*.user
+.vs/
+TestResults/
+
+# Gradle / Android (android/)
+.gradle/
+.kotlin/
+build/
+local.properties
+captures/
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# Installer output (windows/)
+artifacts/

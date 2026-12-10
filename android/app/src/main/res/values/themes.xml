@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.ClipBridge" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <!-- SendActivity: no window content, no animation; it only needs focus to read the clipboard. -->
+    <style name="Theme.ClipBridge.Invisible" parent="android:Theme.Translucent.NoTitleBar">
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+</resources>

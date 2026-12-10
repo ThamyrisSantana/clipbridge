@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ClipBridge.Core/ClipBridge.Core.csproj" />
+    <Project Path="src/ClipBridge.Desktop/ClipBridge.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ClipBridge.Core.Tests/ClipBridge.Core.Tests.csproj" />
+    <Project Path="tests/ClipBridge.Desktop.Tests/ClipBridge.Desktop.Tests.csproj" />
+  </Folder>
+</Solution>

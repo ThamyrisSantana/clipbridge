@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ClipBridge</string>
+
+    <string name="status_unpaired">Nenhum PC pareado</string>
+    <string name="status_connected">Conectado a %1$s</string>
+    <string name="status_connecting">Procurando %1$s…</string>
+    <string name="status_disconnected">PC desconectado</string>
+    <string name="status_rejected">O PC recusou a conexão</string>
+
+    <string name="section_pc">PC</string>
+    <string name="pairing_hint">No PC, clique no ícone do ClipBridge perto do relógio e escolha \"Parear celular\". Depois escaneie o código que aparecer.</string>
+    <string name="pairing_scan">Parear com o PC</string>
+    <string name="pairing_scan_again">Parear de novo</string>
+    <string name="pairing_unpair">Desparear</string>
+    <string name="pairing_rejected_hint">Este celular foi despareado no PC. Abra \"Parear celular\" no PC e escaneie o código de novo.</string>
+    <string name="pairing_invalid_code">Esse não é um código do ClipBridge.</string>
+
+    <string name="manual_title">Do celular para o PC</string>
+    <string name="manual_hint">Copie um texto ou uma imagem e toque no botão ClipBridge das configurações rápidas. Também dá para usar Compartilhar → ClipBridge ou o atalho do ícone do app.</string>
+    <string name="manual_add_tile">Adicionar botão às configurações rápidas</string>
+    <string name="manual_tile_hint">Adicione o botão \"Enviar ao PC\" ao editar as configurações rápidas.</string>
+
+    <string name="auto_title">Envio automático</string>
+    <string name="auto_hint">Para enviar ao PC tudo o que você copiar, sem tocar em nada, o ClipBridge precisa destas duas permissões.</string>
+    <string name="auto_overlay">Sobrepor a outros apps</string>
+    <string name="auto_overlay_allow">Permitir</string>
+    <string name="auto_granted">Permitido</string>
+    <string name="auto_pending">Pendente</string>
+    <string name="auto_logs">Acesso aos registros do sistema</string>
+    <string name="auto_logs_hint">Só pode ser dado pelo PC, uma vez: ative a depuração USB, conecte o celular e rode no terminal:</string>
+    <string name="auto_restart_hint">Ativado. Se o Android pedir acesso aos registros, toque em \"Permitir\".</string>
+
+    <string name="tile_label">Enviar ao PC</string>
+    <string name="action_send_clipboard">Enviar área de transferência</string>
+    <string name="notification_channel">Conexão com o PC</string>
+
+    <string name="send_sent">Enviado para o PC</string>
+    <string name="send_queued">Será enviado quando o PC conectar</string>
+    <string name="send_already_synced">Isso já está no PC</string>
+    <string name="send_nothing">Não há texto nem imagem para enviar</string>
+    <string name="send_not_paired">Pareie o ClipBridge com o PC primeiro</string>
+</resources>
