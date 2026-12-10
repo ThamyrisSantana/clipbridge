@@ -40,6 +40,14 @@ internal sealed class TrayAppContext : ApplicationContext
         MacMenuRenderer.Apply(menu);
 
         _tray = new NotifyIcon { Icon = AppIcon.Create(), Text = UiText.AppName, ContextMenuStrip = menu, Visible = true };
+        // Left click opens the same menu as right click, like a macOS menu bar item.
+        _tray.MouseUp += (_, e) =>
+        {
+            if (e.Button == MouseButtons.Left)
+            {
+                ShowTrayMenu();
+            }
+        };
 
         _clipboard.TextCopied += OnLocalTextCopied;
         _server.MessageReceived += message => _ui.Post(_ => OnMessage(message), null);
@@ -111,6 +119,15 @@ internal sealed class TrayAppContext : ApplicationContext
         _pairingForm?.Close();
         _pairing.Revoke();
         _server.DisconnectPeer();
+    }
+
+    private void ShowTrayMenu()
+    {
+        // NotifyIcon only exposes this privately; it is what right click calls, and it makes the
+        // menu close when the user clicks elsewhere (ContextMenuStrip.Show alone does not).
+        typeof(NotifyIcon)
+            .GetMethod("ShowContextMenu", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)?
+            .Invoke(_tray, null);
     }
 
     private void SetStatus(string status)
