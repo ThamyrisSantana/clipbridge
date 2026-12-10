@@ -1,30 +1,25 @@
 package dev.clipbridge.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -34,6 +29,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.clipbridge.R
 import dev.clipbridge.clipboard.AutoSyncStatus
 import dev.clipbridge.sync.ConnectionState
+import dev.clipbridge.ui.components.GroupedActionRow
+import dev.clipbridge.ui.components.GroupedDivider
+import dev.clipbridge.ui.components.GroupedRow
+import dev.clipbridge.ui.components.GroupedSection
+import dev.clipbridge.ui.components.StatusDot
+import dev.clipbridge.ui.theme.LocalStatusColors
 
 /** What the screen asks the activity to do; [addQuickSettingsTile] is null before Android 13. */
 class MainActions(
@@ -42,60 +43,92 @@ class MainActions(
     val openOverlaySettings: () -> Unit,
 )
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(viewModel: MainViewModel, actions: MainActions) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
-    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.app_name)) }) }) { padding ->
-        Column(
-            modifier = Modifier
-                .padding(padding)
-                .padding(16.dp)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            PairingSection(state, onPair = actions.scanPairingCode, onUnpair = viewModel::unpair)
-            if (state.pairedPcName != null) {
-                ManualSendSection(actions.addQuickSettingsTile)
-                AutoSyncSection(actions.openOverlaySettings)
-            }
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .windowInsetsPadding(WindowInsets.safeDrawing)
+            .verticalScroll(rememberScrollState())
+            .padding(bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(28.dp),
+    ) {
+        Text(
+            stringResource(R.string.app_name),
+            style = MaterialTheme.typography.displaySmall,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier.padding(start = 20.dp, top = 16.dp),
+        )
+        PcSection(state, onPair = actions.scanPairingCode, onUnpair = viewModel::unpair)
+        if (state.pairedPcName != null) {
+            ManualSendSection(actions.addQuickSettingsTile)
+            AutoSyncSection(actions.openOverlaySettings)
         }
     }
 }
 
 @Composable
-private fun PairingSection(state: MainUiState, onPair: () -> Unit, onUnpair: () -> Unit) {
-    Section(title = statusText(state)) {
-        if (state.pairedPcName == null) {
-            Text(stringResource(R.string.pairing_hint))
-            Button(onClick = onPair) { Text(stringResource(R.string.pairing_scan)) }
-        } else {
-            if (state.connection == ConnectionState.Rejected) Text(stringResource(R.string.pairing_rejected_hint))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = onPair) { Text(stringResource(R.string.pairing_scan_again)) }
-                OutlinedButton(onClick = onUnpair) { Text(stringResource(R.string.pairing_unpair)) }
+private fun PcSection(state: MainUiState, onPair: () -> Unit, onUnpair: () -> Unit) {
+    val paired = state.pairedPcName != null
+    val footer = when {
+        !paired -> stringResource(R.string.pairing_hint)
+        state.connection == ConnectionState.Rejected -> stringResource(R.string.pairing_rejected_hint)
+        else -> null
+    }
+    GroupedSection(header = stringResource(R.string.section_pc), footer = footer) {
+        GroupedRow {
+            StatusDot(statusColor(state))
+            Column(modifier = Modifier.padding(start = 12.dp)) {
+                Text(state.pairedPcName ?: stringResource(R.string.status_unpaired), style = MaterialTheme.typography.bodyLarge)
+                if (paired) {
+                    Text(
+                        statusText(state.connection),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
+        }
+        GroupedDivider()
+        GroupedActionRow(stringResource(if (paired) R.string.pairing_scan_again else R.string.pairing_scan), onClick = onPair)
+        if (paired) {
+            GroupedDivider()
+            GroupedActionRow(stringResource(R.string.pairing_unpair), destructive = true, onClick = onUnpair)
         }
     }
 }
 
 @Composable
-private fun statusText(state: MainUiState): String {
-    if (state.pairedPcName == null) return stringResource(R.string.status_unpaired)
-    return when (val connection = state.connection) {
-        is ConnectionState.Connected -> stringResource(R.string.status_connected, connection.pcName)
-        is ConnectionState.Connecting -> stringResource(R.string.status_connecting, connection.pcName)
-        ConnectionState.Disconnected -> stringResource(R.string.status_disconnected)
-        ConnectionState.Rejected -> stringResource(R.string.status_rejected)
+private fun statusColor(state: MainUiState): Color {
+    val colors = LocalStatusColors.current
+    if (state.pairedPcName == null) return colors.neutral
+    return when (state.connection) {
+        is ConnectionState.Connected -> colors.success
+        is ConnectionState.Connecting -> colors.warning
+        ConnectionState.Disconnected -> colors.neutral
+        ConnectionState.Rejected -> MaterialTheme.colorScheme.error
     }
+}
+
+@Composable
+private fun statusText(connection: ConnectionState): String = when (connection) {
+    is ConnectionState.Connected -> stringResource(R.string.status_connected, connection.pcName)
+    is ConnectionState.Connecting -> stringResource(R.string.status_connecting, connection.pcName)
+    ConnectionState.Disconnected -> stringResource(R.string.status_disconnected)
+    ConnectionState.Rejected -> stringResource(R.string.status_rejected)
 }
 
 @Composable
 private fun ManualSendSection(addQuickSettingsTile: (() -> Unit)?) {
-    Section(title = stringResource(R.string.manual_title)) {
-        Text(stringResource(R.string.manual_hint))
-        addQuickSettingsTile?.let { TextButton(onClick = it) { Text(stringResource(R.string.manual_add_tile)) } }
+    GroupedSection(header = stringResource(R.string.manual_title), footer = stringResource(R.string.manual_hint)) {
+        if (addQuickSettingsTile != null) {
+            GroupedActionRow(stringResource(R.string.manual_add_tile), onClick = addQuickSettingsTile)
+        } else {
+            GroupedRow { Text(stringResource(R.string.manual_tile_hint), style = MaterialTheme.typography.bodyLarge) }
+        }
     }
 }
 
@@ -109,36 +142,56 @@ private fun AutoSyncSection(openOverlaySettings: () -> Unit) {
         onPauseOrDispose { }
     }
 
-    Section(title = stringResource(if (status.isActive) R.string.auto_title_on else R.string.auto_title_off)) {
-        Text(stringResource(R.string.auto_hint))
-        Requirement(stringResource(R.string.auto_overlay), status.canDrawOverlays) {
-            TextButton(onClick = openOverlaySettings) { Text(stringResource(R.string.auto_overlay_allow)) }
-        }
-        Requirement(stringResource(R.string.auto_logs), status.canReadLogs) {
-            Text(stringResource(R.string.auto_logs_hint))
-            SelectionContainer {
-                Text(AutoSyncStatus.adbGrantCommand(context), fontFamily = FontFamily.Monospace)
+    GroupedSection(
+        header = stringResource(R.string.auto_title),
+        footer = stringResource(if (status.isActive) R.string.auto_restart_hint else R.string.auto_hint),
+    ) {
+        RequirementRow(stringResource(R.string.auto_overlay), status.canDrawOverlays, onGrant = openOverlaySettings)
+        GroupedDivider()
+        RequirementRow(stringResource(R.string.auto_logs), status.canReadLogs, onGrant = null)
+        if (!status.canReadLogs) {
+            GroupedDivider()
+            GroupedRow {
+                Column {
+                    Text(
+                        stringResource(R.string.auto_logs_hint),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    SelectionContainer {
+                        Text(
+                            AutoSyncStatus.adbGrantCommand(context),
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontFamily = FontFamily.Monospace,
+                            modifier = Modifier
+                                .padding(top = 8.dp)
+                                .background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.small)
+                                .padding(horizontal = 10.dp, vertical = 8.dp),
+                        )
+                    }
+                }
             }
         }
-        if (status.isActive) Text(stringResource(R.string.auto_restart_hint))
     }
 }
 
+/** A requirement with its state at the right: "Permitido", a "Permitir" link, or "Pendente". */
 @Composable
-private fun Requirement(label: String, granted: Boolean, howToGrant: @Composable () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(if (granted) "✓" else "✗", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(end = 8.dp))
-        Text(label, style = MaterialTheme.typography.titleSmall)
+private fun RequirementRow(label: String, granted: Boolean, onGrant: (() -> Unit)?) {
+    val trailing = when {
+        granted -> stringResource(R.string.auto_granted)
+        onGrant != null -> stringResource(R.string.auto_overlay_allow)
+        else -> stringResource(R.string.auto_pending)
     }
-    if (!granted) howToGrant()
-}
-
-@Composable
-private fun Section(title: String, content: @Composable ColumnScope.() -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
-            content()
-        }
+    val trailingColor = when {
+        granted -> LocalStatusColors.current.success
+        onGrant != null -> MaterialTheme.colorScheme.primary
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    GroupedRow(
+        onClick = onGrant.takeUnless { granted },
+        trailing = { Text(trailing, style = MaterialTheme.typography.bodyLarge, color = trailingColor) },
+    ) {
+        Text(label, style = MaterialTheme.typography.bodyLarge)
     }
 }
