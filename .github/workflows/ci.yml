@@ -23,7 +23,20 @@ jobs:
         with:
           dotnet-version: 10.0.x
       - name: Build and test
-        run: dotnet test windows -c Release
+        run: dotnet test windows -c Release --collect:"XPlat Code Coverage" --results-directory windows/artifacts/coverage
+      - name: Coverage report
+        uses: danielpalme/ReportGenerator-GitHub-Action@v5
+        with:
+          reports: windows/artifacts/coverage/**/coverage.cobertura.xml
+          targetdir: windows/artifacts/coverage-report
+          reporttypes: Html;MarkdownSummaryGithub
+      - name: Coverage summary
+        shell: bash
+        run: cat windows/artifacts/coverage-report/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage-windows
+          path: windows/artifacts/coverage-report
 
   android:
     name: Android (Kotlin)
@@ -39,4 +52,17 @@ jobs:
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
       - name: Test, lint and build
-        run: ./gradlew testDebugUnitTest lintDebug assembleDebug
+        run: ./gradlew createDebugUnitTestCoverageReport lintDebug assembleDebug
+      - name: Coverage report
+        uses: danielpalme/ReportGenerator-GitHub-Action@v5
+        with:
+          reports: android/app/build/reports/coverage/test/debug/report.xml
+          sourcedirs: android/app/src/main/kotlin
+          targetdir: android/app/build/reports/coverage-report
+          reporttypes: Html;MarkdownSummaryGithub
+      - name: Coverage summary
+        run: cat app/build/reports/coverage-report/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage-android
+          path: android/app/build/reports/coverage-report
