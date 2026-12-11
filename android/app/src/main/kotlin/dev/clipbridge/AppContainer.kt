@@ -15,7 +15,7 @@ class AppContainer(context: Context) {
     val pairingStore = PairingStore(context)
     val images = ClipboardImages(context)
     val clipboard = AndroidClipboard(context, images)
-    val engine = SyncEngine(clipboard, PcLocator(context), deviceName(context))
+    val engine = SyncEngine(clipboard::write, PcLocator(context)::find, deviceName(context))
     val clipboardWatcher = BackgroundClipboardWatcher(context, clipboard) { engine.sendLocal(it) }
 
     private companion object {

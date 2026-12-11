@@ -1,8 +1,6 @@
 package dev.clipbridge.sync
 
 import androidx.annotation.MainThread
-import dev.clipbridge.clipboard.AndroidClipboard
-import dev.clipbridge.net.PcLocator
 import dev.clipbridge.net.PinnedTls
 import dev.clipbridge.net.SocketEvent
 import dev.clipbridge.net.pcSocketEvents
@@ -39,8 +37,8 @@ enum class SendResult { SENT, QUEUED, ALREADY_SYNCED }
  * thread: OkHttp's callbacks reach it through a flow collected there.
  */
 class SyncEngine(
-    private val clipboard: AndroidClipboard,
-    private val locator: PcLocator,
+    private val writeClipboard: suspend (ClipboardContent) -> Unit,
+    private val findPc: suspend (deviceId: String) -> String?,
     private val deviceName: String,
 ) {
     private val httpClient = OkHttpClient.Builder()
@@ -68,7 +66,7 @@ class SyncEngine(
             while (true) {
                 _state.value = ConnectionState.Connecting(pairing.name)
                 // mDNS first, since the PC's address may have changed since pairing.
-                val hosts = (listOfNotNull(locator.find(pairing.deviceId)) + pairing.hosts).distinct()
+                val hosts = (listOfNotNull(findPc(pairing.deviceId)) + pairing.hosts).distinct()
                 val end = hosts.firstNotNullOfOrNull { host ->
                     runSession(client, pairing, host).takeUnless { it == SessionEnd.UNREACHABLE }
                 } ?: SessionEnd.UNREACHABLE
@@ -127,7 +125,7 @@ class SyncEngine(
 
     private suspend fun onReceived(content: ClipboardContent) {
         echoGuard.markReceived(content)
-        clipboard.write(content)
+        writeClipboard(content)
     }
 
     private fun sendNow(content: ClipboardContent): Boolean {
