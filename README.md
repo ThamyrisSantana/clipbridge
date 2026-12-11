@@ -144,6 +144,26 @@ cd android; ./gradlew testDebugUnitTest lintDebug      # phone tests and lint
 cd android; ./gradlew installDebug                     # install on a connected phone
 ```
 
+### Tests
+
+Unit tests cover the protocol, pairing and echo guard on both sides. Integration tests run the
+real code against a real TLS WebSocket peer: on Windows, the server with a client that behaves
+like the phone; on Android, `SyncEngine` and certificate pinning against a local server with a
+self-signed certificate. They check that a wrong token or a different certificate is refused,
+and that the connection recovers after it drops.
+
+CI publishes a line-coverage summary on every run, with the HTML reports as artifacts. Locally:
+
+```powershell
+dotnet test windows --collect:"XPlat Code Coverage"         # Cobertura XML under TestResults/
+cd android; ./gradlew createDebugUnitTestCoverageReport      # app/build/reports/coverage/
+```
+
+Code that only talks to the OS (clipboard, notifications, Compose screens, the tray UI) is
+checked by hand rather than by unit tests.
+
+### Install a local build
+
 To install a local build of the PC app, or update it, run `windows/build-installer.ps1 -Install`.
 To publish a new version, see [`docs/releasing.md`](docs/releasing.md).
 
